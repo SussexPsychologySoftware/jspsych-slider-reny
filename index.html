@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>My experiment</title>
+    <script src="https://unpkg.com/jspsych@8.2.3"></script>
+    <script src="https://unpkg.com/@jspsych/plugin-html-keyboard-response@2.1.0"></script>
+    <link href="https://unpkg.com/jspsych@8.2.3/css/jspsych.css" rel="stylesheet" type="text/css" />
+    <script src="https://unpkg.com/@jspsych/plugin-html-slider-response@2.1.0"></script>
+
+</head>
+<body></body>
+<script>
+    const jsPsych = initJsPsych({
+        on_finish: function() {
+            jsPsych.data.displayData();
+        }
+    });
+
+    let key_pressed = '' // or make this an array and do key_pressed.push(e.key) in the listener to record all presses
+
+    function key_listener(e){
+        // Use devtools 'inspect element' to get the html element id
+        const nextButton = document.getElementById('jspsych-html-slider-response-next')
+        const slider = document.getElementById('jspsych-html-slider-response-response')
+
+        // Use number keys
+        if(!isNaN(e.key)) { // Check if number key - or use ["0","1","2"].includes(e.key) for specific numbers
+            key_pressed = e.key // keep these here so you don't capture the 'enter' key
+            slider.value = e.key // assign number to value
+            nextButton.disabled = false; // allow continue
+        } else if(e.key==='s'||e.key==="S"){
+            key_pressed = e.key
+            nextButton.disabled = false;
+            nextButton.click();
+        } else if(e.key==="Enter" && nextButton.disabled === false){
+            nextButton.click()
+        }
+    }
+
+    const trial = {
+        type: jsPsychHtmlSliderResponse,
+        min: 0,
+        max: 10,
+        slider_start: 5,
+        on_load: function() {
+            document.getElementById('jspsych-html-slider-response-next').style.visibility = 'hidden'; // hide the next button
+            document.addEventListener('keydown', key_listener)
+        },
+        on_finish: function(data) {
+            data.key_pressed = key_pressed;
+            document.removeEventListener('keydown', key_listener) // Remove at end of trial
+        },
+        stimulus: `<p>SLIDE!</p>`,
+        labels: ['0','5','10']
+    };
+
+    jsPsych.run([trial]);
+</script>
+</html>
